@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Общая инструкция по работе со свечами</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2d1810 25%, #1a0f0a 50%, #2d1810 75%, #1a0f0a 100%);
+            color: #f4e4b4;
+            line-height: 1.9;
+            padding: 0;
+            counter-reset: section;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #1a0f0a 0%, #2d1810 25%, #1a0f0a 50%, #2d1810 75%, #1a0f0a 100%);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.4);
+            position: relative;
+            page-break-after: always;
+        }
+
+        .page::before {
+            content: '';
+            position: absolute;
+            top: 10mm;
+            left: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            border: 2px solid #d4af37;
+            border-image: linear-gradient(45deg, #d4af37, #f4e4b4, #d4af37) 1;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .page::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 35px, rgba(212, 175, 55, 0.04) 35px, rgba(212, 175, 55, 0.04) 36px),
+                repeating-linear-gradient(90deg, transparent, transparent 35px, rgba(212, 175, 55, 0.04) 35px, rgba(212, 175, 55, 0.04) 36px),
+                repeating-linear-gradient(45deg, transparent, transparent 70px, rgba(244, 228, 180, 0.02) 70px, rgba(244, 228, 180, 0.02) 71px),
+                repeating-linear-gradient(-45deg, transparent, transparent 70px, rgba(244, 228, 180, 0.02) 70px, rgba(244, 228, 180, 0.02) 71px),
+                radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(244, 228, 180, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 800px 800px, 600px 600px, 1000px 1000px;
+            pointer-events: none;
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        .ornament {
+            text-align: center;
+            font-size: 24px;
+            color: #d4af37;
+            margin: 15px 0;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .ornament-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .ornament-line::before,
+        .ornament-line::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #d4af37, transparent);
+        }
+
+        .ornament-line span {
+            margin: 0 20px;
+            font-size: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            text-align: center;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin: 30px 0;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 15px rgba(212, 175, 55, 0.6);
+            position: relative;
+            padding: 20px;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: #ffd700;
+            margin: 25px 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 0 10px rgba(212, 175, 55, 0.5);
+            font-weight: 700;
+        }
+
+        h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #f4e4b4;
+            margin: 20px 0 10px 0;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(244, 228, 180, 0.4);
+        }
+
+        h3::before {
+            content: '✦ ';
+            color: #f4e4b4;
+        }
+
+        p {
+            margin: 12px 0;
+            text-align: justify;
+            font-size: 16px;
+            color: #f4e4b4;
+            font-weight: 400;
+        }
+
+        .quote {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(244, 228, 180, 0.1));
+            border-left: 4px solid #ffd700;
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-style: italic;
+            position: relative;
+            color: #ffd700;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            font-size: 16px;
+        }
+
+        .quote::before {
+            content: '❝';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            font-size: 48px;
+            color: #d4af37;
+            opacity: 0.3;
+        }
+
+        .important-box {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(244, 228, 180, 0.1));
+            border: 2px solid #d4af37;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .important-box::before {
+            content: '⚜';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000000;
+            padding: 0 15px;
+            font-size: 24px;
+            color: #d4af37;
+        }
+
+        .important-box strong {
+            color: #f4e4b4;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        ul, ol {
+            margin: 15px 0 15px 30px;
+            color: #f4e4b4;
+        }
+
+        li {
+            margin: 8px 0;
+            font-size: 16px;
+            color: #f4e4b4;
+        }
+
+        li::marker {
+            color: #d4af37;
+        }
+
+        .checklist {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .checklist li::before {
+            content: '✓ ';
+            color: #d4af37;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .table-wrapper {
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        th, td {
+            border: 1px solid #d4af37;
+            padding: 12px;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        th {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.4), rgba(244, 228, 180, 0.3));
+            color: #ffd700;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            color: #f4e4b4;
+        }
+
+        .footnote {
+            font-size: 14px;
+            color: #d4af37;
+            font-style: italic;
+            margin-top: 5px;
+            padding-left: 15px;
+            border-left: 2px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #d4af37, #f4e4b4);
+            color: #000000;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 30px 0;
+            color: #d4af37;
+            font-size: 20px;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #d4af37, transparent);
+            margin: 25px 0;
+        }
+
+        strong {
+            color: #ffd700;
+            font-weight: 600;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+        }
+
+        em {
+            color: #f4e4b4;
+            font-style: italic;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            font-size: 24px;
+            color: rgba(212, 175, 55, 0.3);
+        }
+
+        .corner-ornament.top-left {
+            top: 15mm;
+            left: 15mm;
+        }
+
+        .corner-ornament.top-right {
+            top: 15mm;
+            right: 15mm;
+        }
+
+        .corner-ornament.bottom-left {
+            bottom: 15mm;
+            left: 15mm;
+        }
+
+        .corner-ornament.bottom-right {
+            bottom: 15mm;
+            right: 15mm;
+        }
+
+        @media print {
+            body {
+                background: linear-gradient(135deg, #1a0f0a 0%, #2d1810 25%, #1a0f0a 50%, #2d1810 75%, #1a0f0a 100%);
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .page {
+                box-shadow: none;
+                page-break-after: always;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .page::after {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Страница 1: Титульная и начало -->
+    <div class="page">
+        <div class="corner-ornament top-left">❈</div>
+        <div class="corner-ornament top-right">❈</div>
+        <div class="corner-ornament bottom-left">❈</div>
+        <div class="corner-ornament bottom-right">❈</div>
+
+        <div class="content-wrapper">
+            <div class="ornament">✦ ✧ ✦</div>
+
+            <h1>🕯️ Общая Инструкция<br>по Работе со Свечами 🕯️</h1>
+
+            <div class="ornament-line">
+                <span>❧</span>
+            </div>
+
+            <div class="important-box">
+                <p style="text-align: center; font-size: 16px; color: #f4e4b4;">
+                    <strong>Свеча – не украшение. Свеча – живой инструмент.</strong><br>
+                    Она заряжена, активирована, готова работать.<br>
+                    Но работать она будет только если ты к ней правильно обратишься.
+                </p>
+            </div>
+
+            <hr>
+
+            <h2>✦ Подготовка Свечи</h2>
+
+            <h3>1. Знакомство</h3>
+            <p>Достал свечу из упаковки – не спеши сразу зажигать. Подержи в руках. Почувствуй. Свеча живая – в ней уже есть программа, частота, энергия.</p>
+            <p>Возьми между двух ладоней. Подыши с ней в унисон. Вдох-выдох. Почувствуй, как она отзывается.</p>
+
+            <h3>2. Представься</h3>
+            <p>Свеча должна знать, с кем работает. Скажи вслух или про себя:</p>
+
+            <div class="quote">
+                "Я, [имя и фамилия], прошу свечу поработать со мной. Открываю работу свечи. Свеча, я готов(а) к работе."
+            </div>
+
+            <p class="footnote">💡 Если работаешь для кого-то другого (близкого, ребёнка) – назови и его имя.</p>
+
+            <h3>3. Напиши имя</h3>
+            <p>Возьми листок бумаги, напиши своё имя и фамилию (если для другого – его имя). Положи под подсвечник. Это якорь – свеча знает, на кого работает.</p>
+
+            <h3>4. Сформулируй задачу</h3>
+            <p>Каждая свеча заряжена на определённую тему (это написано в описании свечи). Теперь ты формулируешь свою конкретную задачу в этой теме.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Тема свечи</th>
+                            <th>Пример формулировки задачи</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>💰 Свеча на деньги</td>
+                            <td>"Прошу открыть денежный канал. Убрать блоки. Привлечь деньги из [источник]."</td>
+                        </tr>
+                        <tr>
+                            <td>❤️ Свеча на любовь</td>
+                            <td>"Прошу исцелить канал любви. Открыть способность любить и быть любимой."</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="footnote">📌 Чем конкретнее, тем лучше.</p>
+        </div>
+    </div>
+
+    <!-- Страница 2: Техника безопасности -->
+    <div class="page">
+        <div class="corner-ornament top-left">❈</div>
+        <div class="corner-ornament top-right">❈</div>
+        <div class="corner-ornament bottom-left">❈</div>
+        <div class="corner-ornament bottom-right">❈</div>
+
+        <div class="content-wrapper">
+            <h2>⚠️ Техника Безопасности</h2>
+
+            <div class="important-box">
+                <strong>ВАЖНО:</strong>
+                <p>Свечи-скрутки горят особенно – волшебно, непредсказуемо. Воск течёт, огонь танцует, могут происходить чудеса. Поэтому:</p>
+            </div>
+
+            <h3>1. Подсвечник с иголкой</h3>
+            <p>Свечу <strong>ОБЯЗАТЕЛЬНО</strong> ставь в подсвечник с иголкой (острие вверх). Свеча на иголке стоит крепко, не упадёт.</p>
+            <p>Если умеешь закреплять свечу на подносе без иголки (растопленным воском) – тоже можно. Главное – чтобы стояла намертво.</p>
+
+            <h3>2. Поднос или блюдо</h3>
+            <p>Под подсвечник – поднос (металлический или керамический). Под металлический поднос – деревянную досочку или керамическую плитку (чтобы не нагревался стол).</p>
+            <p>Можешь положить чистую скатерть или листы бумаги вокруг – если воск потечёт.</p>
+
+            <h3>3. Расстояние</h3>
+            <p>От свечи до других предметов – минимум 20-30 см. Убери всё лишнее. Свеча должна гореть свободно.</p>
+
+            <h3>4. Рядом с тобой:</h3>
+            <ul>
+                <li>💧 <strong>Пульверизатор с водой</strong> (на случай если что)</li>
+                <li>🔒 <strong>Колпачок для тушения свечи</strong> (железная крышечка, колпачок от помады, специальный колпачок для свечей). <strong>НИКОГДА НЕ ЗАДУВАЙ СВЕЧУ</strong> – только туши колпачком, накрывая пламя</li>
+            </ul>
+
+            <h3>5. Не оставляй без присмотра</h3>
+            <p>Свечи-скрутки – волшебные. Огонь может вести себя непредсказуемо. Пока горит – ты рядом.</p>
+
+            <h3>6. Расправь фитильки</h3>
+            <p>Перед зажиганием расправь все фитильки у свечи-скрутки. Если фитилёк закрыт воском – аккуратно убери воск, освободи. Если свеча где-то смялась при транспортировке – разровняй руками (аккуратно, не сломай). Ничего страшного, это нормально.</p>
+
+            <div class="divider">❧ ❦ ❧</div>
+
+            <h2>🔥 Начало Работы</h2>
+
+            <h3>1. Защитное поле</h3>
+            <p><strong>Идеальный вариант:</strong> очерти вокруг себя круг. Мысленно или рукой. Это защитное поле – ты внутри, работа идёт внутри, ничего чужого не проникает.</p>
+            <p>Если не умеешь или забыл – твоё поле это твой поднос, на котором работаешь. Это твоё рабочее пространство.</p>
+
+            <h3>2. Обращение перед зажиганием</h3>
+            <p>Перед тем как зажечь, говоришь (вслух или про себя):</p>
+
+            <div class="quote">
+                "Прошу защиты на время работы.<br>
+                Прошу очищения от всего лишнего.<br>
+                Прошу наполнения [называешь, чем – силой, любовью, деньгами, ресурсами].<br>
+                Прошу защиты после работы.<br>
+                Да будет так."
+            </div>
+
+            <p class="footnote">✨ Это базовая структура для ЛЮБОЙ свечи: защита – очищение – наполнение – защита.</p>
+        </div>
+    </div>
+
+    <!-- Страница 3: Работа с огнём -->
+    <div class="page">
+        <div class="corner-ornament top-left">❈</div>
+        <div class="corner-ornament top-right">❈</div>
+        <div class="corner-ornament bottom-left">❈</div>
+        <div class="corner-ornament bottom-right">❈</div>
+
+        <div class="content-wrapper">
+            <h3>3. Зажигай</h3>
+            <p>Зажигаешь свечу. Если свеча-скрутка из нескольких – зажигаешь все фитильки.</p>
+
+            <h3>4. Заговор (если есть)</h3>
+            <p>Если к свече прилагается заговор – читай его. Упоминай себя (или того, для кого работаешь) по имени в заговоре.</p>
+            <p>Читай спокойно, вдумчиво. Не скороговоркой. С намерением.</p>
+
+            <h3>5. Работа с огнём</h3>
+            <p>Свеча горит. Ты смотришь на огонь. Держишь намерение (то, зачем зажигал).</p>
+            <p>Можешь сидеть молча, можешь говорить с огнём – рассказывать о проблеме, просить помощи, благодарить.</p>
+
+            <p><strong>Учись читать информацию во время горения:</strong></p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Признак</th>
+                            <th>Значение</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🔥 Огонь яркий, ровный</td>
+                            <td>Работа идёт хорошо</td>
+                        </tr>
+                        <tr>
+                            <td>💨 Огонь трещит, дымит, мечется</td>
+                            <td>Что-то сопротивляется, идёт чистка</td>
+                        </tr>
+                        <tr>
+                            <td>💧 Воск течёт в определённую сторону</td>
+                            <td>Обрати внимание, может это знак</td>
+                        </tr>
+                        <tr>
+                            <td>💭 Приходят мысли, образы, чувства</td>
+                            <td>Это информация, записывай</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>Можешь дополнительно открывать свои каналы, частоты, с которыми работаешь (если умеешь).</p>
+
+            <h3>6. Наблюдай</h3>
+            <p>Пока свеча горит – ты с ней. Не обязательно сидеть и смотреть не моргая. Можешь заниматься тихими делами рядом, но держи свечу в поле внимания.</p>
+
+            <p><strong>Фиксируй свои ощущения:</strong></p>
+            <ul>
+                <li>Что чувствуешь в теле?</li>
+                <li>Какие мысли приходят?</li>
+                <li>Меняется ли настроение?</li>
+                <li>Что происходит с огнём?</li>
+            </ul>
+
+            <p class="footnote">📝 Всё это – информация о том, как идёт работа.</p>
+
+            <hr>
+
+            <h2>✓ Завершение Работы</h2>
+
+            <h3>1. Если свеча многократного использования</h3>
+            <p>Когда почувствовал, что достаточно (обычно 15-30 минут, но можешь дольше) – туши свечу колпачком. Накрываешь пламя – оно гаснет от недостатка воздуха. <strong>НИКОГДА НЕ ЗАДУВАЙ.</strong></p>
+            <p>Свечу убираешь до следующего раза.</p>
+
+            <h3>2. Если свеча горит до конца</h3>
+            <p>Даёшь ей догореть полностью. Это может быть час, два, три – зависит от свечи. Ты рядом, наблюдаешь.</p>
+        </div>
+    </div>
+
+    <!-- Страница 4: Благодарность и огарки -->
+    <div class="page">
+        <div class="corner-ornament top-left">❈</div>
+        <div class="corner-ornament top-right">❈</div>
+        <div class="corner-ornament bottom-left">❈</div>
+        <div class="corner-ornament bottom-right">❈</div>
+
+        <div class="content-wrapper">
+            <h3>3. Благодарность</h3>
+            <p>Когда свеча потушена или догорела, говоришь:</p>
+
+            <div class="quote">
+                "Благодарю свечу за работу.<br>
+                Благодарю мастера, который создал эту свечу.<br>
+                Благодарю себя за то, что сделал эту работу.<br>
+                Благодарю пространство, в котором живу.<br>
+                Да будет так."
+            </div>
+
+            <h3>4. Огарки – без сожаления</h3>
+            <p>Огарки от свечи (то, что осталось) – выбрасывай. Без сожаления, без разглядывания "что там выкатилось".</p>
+            <p>То, что отработано – ушло. Огарки – это просто воск, в котором больше нет программы.</p>
+
+            <div class="important-box">
+                <strong>Два варианта:</strong>
+                <ul>
+                    <li>♻️ Выбросить в мусор (обычный мусор, всё в порядке)</li>
+                    <li>🌱 Вынести на землю (положить под дерево, на траву – земля нейтрализует остатки)</li>
+                </ul>
+            </div>
+
+            <p><strong>НЕ НУЖНО:</strong></p>
+            <ul>
+                <li>❌ Куда-то специально уносить</li>
+                <li>❌ Закапывать на перекрёстках</li>
+                <li>❌ Бояться огарков</li>
+                <li>❌ Разглядывать, гадать по ним</li>
+            </ul>
+
+            <div class="quote">
+                Свеча прогорела – всё отработано. Лишнее утилизировано. Точка.
+            </div>
+
+            <h3>5. Дневник</h3>
+            <p><strong>Очень рекомендую:</strong> веди дневник работы со свечами.</p>
+
+            <p><strong>Записывай:</strong></p>
+            <ol>
+                <li>📅 Дата, какую свечу зажигал, с какой задачей</li>
+                <li>💫 Что чувствовал во время работы</li>
+                <li>🔥 Что происходило с огнём</li>
+                <li>💭 Какие мысли, образы приходили</li>
+                <li>🌟 Что изменилось в жизни после (через день, неделю, месяц)</li>
+            </ol>
+
+            <p class="footnote">✨ Это важный этап самоосознавания. Ты учишься видеть, как работают свечи. Усиливаешь своё намерение. Отслеживаешь результаты.</p>
+
+            <hr>
+
+            <h2>⚡ Важные Моменты</h2>
+
+            <h3>Частота работы:</h3>
+            <p>Одна свеча = один день (если не сказано иначе в инструкции к конкретной свече).</p>
+            <p>Между свечами в наборе – перерывы 3-14 дней (указано в описании набора).</p>
+            <p>Если свеча многократного использования – можешь работать с ней регулярно: раз в неделю, раз в месяц.</p>
+
+            <h3>Если свеча не зажигается или гаснет:</h3>
+            <ul>
+                <li>🔍 Проверь фитильки – может, закрыты воском</li>
+                <li>🎯 Проверь намерение – может, не та свеча для твоей задачи</li>
+                <li>⏰ Проверь готовность – может, ты не готов к этой работе сейчас</li>
+            </ul>
+            <p>Если всё равно не работает – отложи на другой день. Иногда время не подходит.</p>
+        </div>
+    </div>
+
+    <!-- Страница 5: Дополнительная информация -->
+    <div class="page">
+        <div class="corner-ornament top-left">❈</div>
+        <div class="corner-ornament top-right">❈</div>
+        <div class="corner-ornament bottom-left">❈</div>
+        <div class="corner-ornament bottom-right">❈</div>
+
+        <div class="content-wrapper">
+            <h3>Если огонь ведёт себя странно:</h3>
+            <p>Не пугайся. Свечи-скрутки – волшебные. Огонь может танцевать, мечется, дымить, трещать. Это нормально. Это значит, идёт активная работа, чистка, расцепление чего-то застарелого.</p>
+            <p>Просто наблюдай. Держи намерение. Доверяй процессу.</p>
+
+            <h3>Если во время работы всплывают эмоции:</h3>
+            <p>Слёзы, злость, грусть, радость – всё нормально. Это чистка, это высвобождение. Не блокируй. Пропускай через себя. Плачь, если нужно. Смейся, если так идёт. Свеча выводит наружу то, что было зажато.</p>
+
+            <h3>После работы:</h3>
+            <p>Может быть лёгкость. Может быть усталость (если была глубокая чистка). Может быть подъём энергии. Может быть желание спать.</p>
+            <p>Слушай своё тело. Дай себе то, что нужно. Больше воды пей – физически. Вода помогает интеграции.</p>
+
+            <hr>
+
+            <h2>⚠️ Техника Безопасности Ещё Раз (Коротко)</h2>
+
+            <div class="important-box">
+                <ul class="checklist">
+                    <li>Подсвечник с иголкой</li>
+                    <li>Поднос под подсвечник</li>
+                    <li>20-30 см до других предметов</li>
+                    <li>Пульверизатор с водой рядом</li>
+                    <li>Колпачок для тушения</li>
+                    <li>Не оставляй без присмотра</li>
+                    <li>Не задувай – туши колпачком</li>
+                </ul>
+            </div>
+
+            <hr>
+
+            <h2>📋 Базовая Схема Работы (Кратко)</h2>
+
+            <ol>
+                <li><span class="step-number">1</span>Подержал свечу в руках, познакомился</li>
+                <li><span class="step-number">2</span>Представился (имя, фамилия)</li>
+                <li><span class="step-number">3</span>Написал имя на листочке под свечу</li>
+                <li><span class="step-number">4</span>Сформулировал задачу</li>
+                <li><span class="step-number">5</span>Расправил фитильки</li>
+                <li><span class="step-number">6</span>Очертил защитный круг</li>
+                <li><span class="step-number">7</span>Попросил защиту-очищение-наполнение-защиту</li>
+                <li><span class="step-number">8</span>Зажёг</li>
+                <li><span class="step-number">9</span>Прочитал заговор (если есть)</li>
+                <li><span class="step-number">10</span>Работал с огнём, держал намерение, наблюдал</li>
+                <li><span class="step-number">11</span>Потушил или дал догореть</li>
+                <li><span class="step-number">12</span>Поблагодарил</li>
+                <li><span class="step-number">13</span>Огарки выбросил</li>
+                <li><span class="step-number">14</span>Записал в дневник</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Страница 6: Заключение -->
+    <div class="page">
+        <div class="corner-ornament top-left">❈</div>
+        <div class="corner-ornament top-right">❈</div>
+        <div class="corner-ornament bottom-left">❈</div>
+        <div class="corner-ornament bottom-right">❈</div>
+
+        <div class="content-wrapper">
+            <h2>✦ Главное</h2>
+
+            <div class="important-box">
+                <p style="font-size: 15px; line-height: 2;">
+                    <strong>Свеча – это инструмент.</strong> Она работает, но не вместо тебя, а с тобой. Ты держишь намерение, ты направляешь работу, ты открываешься процессу.
+                </p>
+            </div>
+
+            <p>Свеча усиливает, фокусирует, помогает. Но менять жизнь будешь ты. Свеча открывает дороги – идти по ним твоя задача.</p>
+
+            <div class="quote">
+                Доверяй процессу. Будь внимателен. Наблюдай. Записывай. Благодари.
+            </div>
+
+            <div class="ornament-line">
+                <span>❧ ✦ ❧</span>
+            </div>
+
+            <p style="text-align: center; font-size: 18px; color: #f4e4b4; margin-top: 40px;">
+                <strong>Приятной работы со свечами.</strong>
+            </p>
+
+            <div class="ornament">✦ ✧ ✦</div>
+
+            <div style="margin-top: 60px; text-align: center;">
+                <p style="font-size: 12px; color: #b8956d; font-style: italic;">
+                    "Огонь свечи – это мост между мирами.<br>
+                    Воск – материя, пламя – дух, дым – трансформация.<br>
+                    Будь благословен на этом пути."
+                </p>
+            </div>
+
+            <div class="ornament-line" style="margin-top: 60px;">
+                <span>🕯️</span>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px; color: #d4af37; font-size: 24px;">
+                ✦ ✧ ❈ ✧ ✦
+            </div>
+        </div>
+    </div>
+</body>
+</html>
